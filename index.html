@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đề Ôn Tập Thi Học Phần 2 (Phần 2) - GDQP & AN</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #263449;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --correct-bg: rgba(16, 185, 129, 0.18);
+    --correct-border: #10b981;
+    --wrong-bg: rgba(239, 68, 68, 0.18);
+    --wrong-border: #ef4444;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+  .container { width: 100%; max-width: 820px; }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 { font-size: 1.5rem; margin-bottom: 6px; color: #e2e8f0; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; background: var(--card); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 16px; }
+  .mode-tabs { display: flex; gap: 8px; }
+  .tab-btn { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .stats { display: flex; gap: 14px; font-size: 0.9rem; font-weight: 600; }
+  .stat-correct { color: #34d399; }
+  .stat-wrong { color: #f87171; }
+  .action-btns { display: flex; gap: 8px; }
+  .btn-sm { background: #334155; color: #f8fafc; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+  .btn-sm:hover { background: #475569; }
+  .progress-bar { width: 100%; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+  
+  /* Quiz Card Mode */
+  .quiz-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+  .q-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .q-text { font-size: 1.18rem; line-height: 1.55; font-weight: 600; margin-bottom: 22px; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .opt-btn { text-align: left; background: #0f172a; color: var(--text); border: 2px solid var(--border); padding: 14px 18px; border-radius: 12px; font-size: 1rem; line-height: 1.45; cursor: pointer; transition: all 0.18s ease; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--card-hover); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.correct { background: var(--correct-bg); border-color: var(--correct-border); color: #ecfdf5; }
+  .opt-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: #fef2f2; }
+  .badge { font-size: 0.8rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .badge-correct { background: #10b981; color: #064e3b; }
+  .badge-wrong { background: #ef4444; color: #fff; }
+  .feedback { margin-top: 18px; padding: 12px 16px; border-radius: 10px; font-weight: 600; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--correct-bg); color: #34d399; border: 1px solid var(--correct-border); }
+  .feedback.err { background: var(--wrong-bg); color: #f87171; border: 1px solid var(--wrong-border); }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; gap: 10px; }
+  .nav-btn { background: var(--primary); color: #fff; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+  .nav-btn:hover { background: var(--primary-hover); }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .jump-select { background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; font-size: 0.9rem; }
+
+  /* List All Mode */
+  .list-container { display: none; flex-direction: column; gap: 18px; }
+  .list-container.active { display: flex; }
+  .quiz-card.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Đề Ôn Tập Thi Học Phần 2 (Phần 2) - GDQP & AN</h1>
+    <p>Dân tộc Tôn giáo (tiếp), Pháp luật Môi trường, An toàn Giao thông, Danh dự Nhân phẩm & An ninh Mạng</p>
+  </header>
+
+  <div class="controls">
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tabSingle" onclick="setMode('single')">Từng câu (Quizlet)</button>
+      <button class="tab-btn" id="tabAll" onclick="setMode('all')">Danh sách tất cả</button>
+    </div>
+    <div class="stats">
+      <span class="stat-correct">Đúng: <span id="scoreRight">0</span></span>
+      <span class="stat-wrong">Sai: <span id="scoreWrong">0</span></span>
+      <span>Đã làm: <span id="scoreDone">0</span>/<span id="totalQ">0</span></span>
+    </div>
+    <div class="action-btns">
+      <button class="btn-sm" onclick="shuffleQuestions()">Trộn câu</button>
+      <button class="btn-sm" onclick="resetQuiz()">Làm lại</button>
+    </div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- Single Card View -->
+  <div class="quiz-card" id="singleView">
+    <div class="q-meta">
+      <span id="qCounter">Câu 1 / 10</span>
+      <span id="qStatus">Chưa trả lời</span>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optContainer"></div>
+    <div class="feedback" id="feedbackBox"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn" onclick="prevQ()">← Câu trước</button>
+      <select class="jump-select" id="jumpSelect" onchange="jumpTo(this.value)"></select>
+      <button class="nav-btn" id="nextBtn" onclick="nextQ()">Câu tiếp →</button>
+    </div>
+  </div>
+
+  <!-- All Questions List View -->
+  <div class="list-container" id="allView"></div>
+</div>
+
+<script>
+const RAW_DATA = [{"q": "Câu 1: Thủ đoạn lợi dụng vấn đề dân tộc, tôn giáo chống phá cách mạng Việt Nam của các thế lực thù địch?", "opts": ["A) Đấu tranh làm thất bại âm mưu của các thế lực thù địch lợi dụng vấn đề tôn giáo, dân tộc, phá hoại khối đại đoàn kết toàn dân tộc", "B) Kích động tư tưởng dân tộc hẹp hòi, dân tộc cực đoan, li khai; kích động chia rẽ lương – giáo và các tôn giáo", "C) Hướng dẫn các tôn giáo thực hiện quan hệ đối ngoại phù hợp với đường lối đối ngoại của Đảng và Nhà nước", "D) Ra sức tuyên truyền, quán triệt quan điểm, chính sách dân tộc, tôn giáo của Đảng và Nhà nước"], "ans": 1}, {"q": "Câu 2: Một trong những giải pháp đấu tranh phòng, chống kẻ thù lợi dụng vấn đề dân tộc, tôn giáo chống phá cách mạng Việt Nam?", "opts": ["A) Làm thất bại âm mưu của các thế lực thù địch lợi dụng vấn đề tôn giáo, dân tộc, phá hoại khối đại đoàn kết dân tộc", "B) Tăng cường xây dựng củng cố khối đại đoàn kết toàn dân, giữ vững ổn định chính trị - xã hội", "C) Tôn trọng, giúp đỡ lẫn nhau giữa sinh viên các dân tộc, các tôn giáo", "D) Tham gia và vận động nhân dân thực hiện các phong trào cách mạng ở địa phương"], "ans": 1}, {"q": "Câu 3: Một trong những giải pháp đấu tranh phòng, chống kẻ thù lợi dụng vấn đề dân tộc, tôn giáo chống phá cách mạng Việt Nam?", "opts": ["A) Học tập nắm vững đường lối, chính sách của Đảng và Nhà nước về công tác dân tộc, tôn giáo", "B) Cảnh giác cao, tích cực đấu tranh chống mọi âm mưu, thủ đoạn của mọi đối tượng lợi dụng vấn đề dân tộc, tôn giáo", "C) Chăm lo nâng cao đời sống vật chất, tinh thần của đồng bào các dân tộc, tôn giáo", "D) Đoàn kết, tôn trọng, giúp đỡ lẫn nhau giữa sinh viên các dân tộc, các tôn giáo"], "ans": 2}, {"q": "Câu 4: Trách nhiệm của sinh viên trong thực hiện chủ trương chính sách dân tộc, tôn giáo của Đảng và Nhà nước?", "opts": ["A) Tăng cường xây dựng củng cố khối đại đoàn kết toàn dân, giữ vững ổn định chính trị - xã hội", "B) Cảnh giác cao, tích cực đấu tranh chống mọi âm mưu, thủ đoạn của mọi đối tượng lợi dụng vấn đề dân tộc, tôn giáo phá hoại ổn định, an ninh xã hội", "C) Chăm lo nâng cao đời sống vật chất, tinh thần của đồng bào các dân tộc, tôn giáo", "D) Giải quyết vấn đề tôn giáo phải gắn với quá trình cải tạo xã hội cũ, xây dựng xã hội mới"], "ans": 1}, {"q": "Câu 5: Pháp luật trong công tác bảo vệ môi trường có mấy vai trò?", "opts": ["A) 3", "B) 4", "C) 5", "D) 6"], "ans": 2}, {"q": "Câu 6: Một trong những vai trò của pháp luật trong công tác bảo vệ môi trường?", "opts": ["A) Pháp luật quy định những quy tắc xử sự mà con người phải thực hiện khi khai thác và sử dụng các yếu tố (thành phần) của môi trường", "B) Các cơ quan Nhà nước có thẩm quyền ban hành nhiều chính sách ưu đãi để phát triển kinh tế mà không quan tâm đến bảo vệ môi trường", "C) Tội phạm về môi trường là hành vi nguy hiểm cho xã hội được quy định trong Bộ luật hình sự, do người có năng lực trách nhiệm hình sự", "D) Vi phạm hành chính trong lĩnh vực bảo vệ môi trường là những hành vi vi phạm các quy định quản lý nhà nước về bảo vệ môi trường"], "ans": 0}, {"q": "Câu 7: (Trích đoạn thiếu đề) Hành vi vi phạm về đa dạng sinh học bao gồm...", "opts": ["A) Hành vi vi phạm về đa dạng sinh học bao gồm: Bảo tồn và phát triển bền vững hệ sinh thái tự nhiên", "B) Hành vi đốt rừng làm rẫy của đồng bào ở vùng cao nếu được chính quyền cho phép thì không coi là huỷ hoại rừng", "C) Sử dụng chất độc, chất nổ, các hoá chất khác, dòng điện hoặc các phương tiện, ngư cụ khác bị cấm để khai thác thuỷ sản", "D) Tham gia tích cực và hưởng ứng các chương trình, hành động về bảo vệ môi trường do Nhà nước, các Bộ ngành phát động"], "ans": 0}, {"q": "Câu 8: Hành vi nào sau đây là vi phạm hành chính trong lĩnh vực bảo vệ môi trường?", "opts": ["A) Hành vi vi phạm các quy định về quản lý chất thải", "B) Hành vi khác hủy hoại rừng là ngoài hai hành vi đốt rừng và phá rừng trái phép", "C) Chủ thể tiến hành phòng, chống vi phạm pháp luật về bảo vệ môi trường rất đa dạng", "D) Tham ra tích cực trong các phong trào về bảo vệ môi trường"], "ans": 0}, {"q": "Câu 9: Hành vi nào sau đây là vi phạm hành chính trong lĩnh vực bảo vệ môi trường?", "opts": ["A) Hành vi gây ô nhiễm môi trường", "B) Nuôi trồng, khai thác thuỷ sản", "C) Lấy phòng ngừa kết hợp với xử lý ô nhiễm, cải thiện môi trường", "D) Xây dựng các phong trào bảo vệ môi trường"], "ans": 0}, {"q": "Câu 10: Phòng chống vi phạm pháp luật về bảo vệ môi trường có mấy đặc điểm?", "opts": ["A) 3", "B) 4", "C) 5", "D) 6"], "ans": 1}, {"q": "Câu 11: Phòng chống vi phạm pháp luật về bảo vệ môi trường gồm mấy nội dung?", "opts": ["A) 5", "B) 6", "C) 7", "D) 8"], "ans": 0}, {"q": "Câu 12: Có mấy biện pháp phòng, chống vi phạm pháp luật về bảo vệ môi trường?", "opts": ["A) 4", "B) 5", "C) 6", "D) 7"], "ans": 1}, {"q": "Câu 13: Một trong những nội dung phòng, chống vi phạm pháp luật về bảo vệ môi trường?", "opts": ["A) Xác định và làm rõ các nguyên nhân, điều kiện của vi phạm pháp luật về bảo vệ môi trường", "B) Nghiên cứu làm rõ những vấn đề có tính quy luật trong hoạt động vi phạm pháp luật của các đối tượng", "C) Dùng các lợi ích vật chất để kích thích chủ thể thực hiện những hoạt động có lợi cho môi trường", "D) Tham mưu về nội dung của công tác phòng, chống vi phạm pháp luật về bảo vệ môi trường"], "ans": 0}, {"q": "Câu 14: Một trong những nội dung phòng, chống vi phạm pháp luật về bảo vệ môi trường?", "opts": ["A) Tiến hành các hoạt động điều tra, xử lý vi phạm pháp luật về bảo vệ môi trường", "B) Xác định rõ các nguyên nhân và điều kiện thuộc ngành nào, lĩnh vực nào cụ thể", "C) Các loại vi phạm pháp luật về bảo vệ môi trường xảy ra phổ biến", "D) Nâng cao nhận thức cho quần chúng nhân dân về ý thức trách nhiệm trong công tác bảo vệ môi trường"], "ans": 0}, {"q": "Câu 15: Một trong những biện pháp phòng, chống vi phạm pháp luật về bảo vệ môi trường?", "opts": ["A) Biện pháp tổ chức - hành chính", "B) Biện pháp hình sự", "C) Biện pháp vận động nhân dân", "D) Biện pháp văn hóa - xã hội"], "ans": 0}, {"q": "Câu 16: Một trong những biện pháp phòng, chống vi phạm pháp luật về bảo vệ môi trường?", "opts": ["A) Biện pháp kinh tế", "B) Biện pháp tài chính", "C) Biện pháp động viên", "D) Biện pháp xã hội"], "ans": 0}, {"q": "Câu 17: Một trong những biện pháp phòng, chống vi phạm pháp luật về bảo vệ môi trường?", "opts": ["A) Biện pháp khoa học - công nghệ", "B) Biện pháp công nghiệp", "C) Biện pháp quần chúng", "D) Biện pháp xã hội"], "ans": 0}, {"q": "Câu 18: Một trong những biện pháp phòng, chống vi phạm pháp luật về bảo vệ môi trường?", "opts": ["A) Biện pháp tuyên truyền, giáo dục", "B) Biện pháp vận động", "C) Biện pháp vận động quần chúng", "D) Biện pháp xã hội"], "ans": 0}, {"q": "Câu 19: Đâu là nguyên nhân, điều kiện khách quan của vi phạm pháp luật về môi trường?", "opts": ["A) Công tác quản lý nhà nước về môi trường còn hạn chế", "B) Lực lượng trực tiếp phòng, chống vi phạm pháp luật về bảo vệ môi trường còn hạn chế", "C) Vi phạm pháp luật về môi trường đều có động cơ, mục đích tư lợi cá nhân", "D) Công tác phối hợp giữa các lực lượng trong phòng, chống tội phạm về môi trường còn chưa tốt"], "ans": 0}, {"q": "Câu 20: Pháp luật về bảo đảm trật tự, an toàn giao thông có vai trò như thế nào?", "opts": ["A) Là ý chí của Nhà nước để chỉ đạo và tổ chức thực hiện bảo đảm trật tự, an toàn giao thông", "B) Là ý chí của toàn dân để chỉ đạo và tổ chức thực hiện bảo đảm trật tự, an toàn giao thông.", "C) Là ý chí của Bộ công an để chỉ đạo tổ chức thực hiện bảo đảm trật tự, an toàn giao thông.", "D) Là ý chí để chỉ đạo và tổ chức thực hiện bảo đảm trật tự, an toàn giao thông."], "ans": 0}, {"q": "Câu 21: Luật Giao thông đường bộ số 23/2008/QH12 ban hành khi nào?", "opts": ["A) Ngày 13/11/2008", "B) Ngày 13/11/2009", "C) Ngày 13/12/2008", "D) Ngày 12/11/2008"], "ans": 0}, {"q": "Câu 22: Luật Giao thông đường thủy nội địa số 23/2004/QH11 ban hành khi nào?", "opts": ["A) Ngày 15/6/2004", "B) Ngày 16/6/2004", "C) Ngày 16/5/2004", "D) Ngày 15/6/2005"], "ans": 0}, {"q": "Câu 23: Một trong các dấu hiệu cơ bản của vi phạm hành chính xảy ra trong bảo đảm trật tự, an toàn giao thông?", "opts": ["A) Tính nguy hiểm cho xã hội", "B) Tính mất an toàn cho xã hội", "C) Tính vi phạm", "D) Tính phạm tội"], "ans": 0}, {"q": "Câu 24: Một trong các dấu hiệu cơ bản của vi phạm hành chính xảy ra trong bảo đảm trật tự, an toàn giao thông?", "opts": ["A) Tính trái pháp luật về bảo đảm trật tự, an toàn giao thông", "B) Tính mất an toàn", "C) Tính sai phạm", "D) Tính tội phạm"], "ans": 0}, {"q": "Câu 25: Một trong các dấu hiệu cơ bản của vi phạm hành chính xảy ra trong bảo đảm trật tự, an toàn giao thông?", "opts": ["A) Tính có lỗi", "B) Tính mất an toàn cho mọi người", "C) Tính phạm lỗi", "D) Tính vi phạm hành chính"], "ans": 0}, {"q": "Câu 26: Một trong những nguyên nhân, điều kiện của tình hình vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", "opts": ["A) Quản lý nhà nước về hoạt động giao thông còn nhiều yếu kém, hạn chế", "B) Nhận thức của quần chúng nhân dân về bảo đảm trật tự, an toàn giao thông còn hạn chế", "C) Tác động tiêu cực của tự nhiên, môi trường đối với người tham gia giao thông", "D) Vi phạm hành chính xảy ra trong bảo đảm trật tự, an toàn giao thông là hành vi bị xử phạt hành chính"], "ans": 0}, {"q": "Câu 27: Một trong những nguyên nhân, điều kiện của tình hình vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", "opts": ["A) Sự không tương thích giữa các yếu tố cơ bản cấu thành hoạt động giao thông vận tải quốc gia", "B) Quản lý hành chính về hoạt động giao thông còn nhiều yếu kém, hạn chế", "C) Cán bộ thực thi pháp luật về bảo đảm trật tự, an toàn giao thông có lúc, có nơi chưa thực sự trong sạch", "D) Tác động tiêu cực của địa hình, môi trường đối với người tham gia giao thông"], "ans": 0}, {"q": "Câu 28: Một trong những nguyên nhân, điều kiện của tình hình vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", "opts": ["A) Tác động tiêu cực của các yếu tố thiên nhiên, môi trường đối với người tham gia giao thông", "B) Quản lý giao thông về hoạt động giao thông còn nhiều yếu kém", "C) Cán bộ thi pháp luật về bảo đảm trật tự, an toàn giao thông có lúc, có nơi chưa thực sự trong sạch", "D) Tác động tiêu cực của hạ tầng đối với người tham gia giao thông"], "ans": 0}, {"q": "Câu 29: Một trong những nguyên nhân, điều kiện của tình hình vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", "opts": ["A) Các cơ quan thực thi pháp luật về bảo đảm trật tự, an toàn giao thông có lúc, có nơi chưa thực sự trong sạch", "B) Tương thích giữa các yếu tố cơ bản cấu thành hoạt động giao thông vận tải quốc gia", "C) Mặt khách quan của các tội phạm xâm phạm an toàn giao thông", "D) Tác động tiêu cực của hạ tầng đối với người tham gia giao thông"], "ans": 0}, {"q": "Câu 30: Một trong những nguyên nhân, điều kiện của tình hình vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", "opts": ["A) Nhận thức của một bộ phận quần chúng nhân dân về bảo đảm trật tự, an toàn giao thông còn hạn chế", "B) Tương thích giữa các yếu tố cơ bản cấu thành hoạt động giao thông", "C) Vi phạm hành chính xảy ra trong bảo đảm trật tự, an toàn giao thông là hành vi bị xử phạt hành chính", "D) Các tội phạm xâm phạm an toàn giao thông là những hành vi nguy hiểm cho xã hội được quy định trong Bộ Luật hình sự"], "ans": 0}, {"q": "Câu 31: Đấu tranh chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông là hoạt động của tổ chức nào sau đây?", "opts": ["A) Hoạt động của lực lượng vũ trang có thẩm quyền.", "B) Hoạt động toàn xã hội", "C) Hoạt động của các cơ quan quản lý nhà nước có thẩm quyền.", "D) Hoạt động của các cơ quan chức năng có thẩm quyền theo qui định."], "ans": 2}, {"q": "Câu 32: Tổ chức nào sau đây là chủ thể trong thực hiện phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", "opts": ["A) Đảng Cộng sản Việt Nam.", "B) Quân đội nhân dân Việt Nam.", "C) Công an nhân dân Việt Nam.", "D) Cảnh sát nhân dân Việt Nam."], "ans": 0}, {"q": "Câu 33: Tổ chức nào sau đây là chủ thể trong thực hiện phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", "opts": ["A) Các tổ chức xã hội và tổ chức quần chúng tự quản", "B) Các tổ chức chính trị và tổ chức quần chúng tự quản", "C) Các cơ quan quản lý văn hóa, giáo dục, giao thông, dịch vụ, du lịch", "D) Chính phủ và Hội đồng nhân dân các cấp."], "ans": 0}, {"q": "Câu 34: Tổ chức nào sau đây là chủ thể trong thực hiện phòng, chống vi phạm pháp luật về bảo đảm trật tự, an toàn giao thông?", "opts": ["A) Công dân", "B) Nhân dân", "C) Nông dân", "D) Công nhân"], "ans": 0}, {"q": "Câu 35: Tội nào sau đây là thuộc nhóm tội phạm xâm hại danh dự, nhân phẩm của người khác?", "opts": ["A) Tội làm nhục người khác", "B) Tội phá rối an ninh", "C) Tội giết người", "D) Tội giết hoặc vứt bỏ con mới đẻ"], "ans": 0}, {"q": "Câu 36: Tội nào sau đây là thuộc nhóm tội phạm xâm hại danh dự, nhân phẩm của người khác?", "opts": ["A) Tội vu khống", "B) Tội vô ý làm chết người", "C) Tội xúi giục hoặc giúp người khác tự sát", "D) Tội bức tử"], "ans": 0}, {"q": "Câu 37: Tội nào sau đây là thuộc nhóm tội phạm xâm hại danh dự, nhân phẩm của người khác?", "opts": ["A) Tội hiếp dâm người dưới 16 tuổi", "B) Tội xâm phạm quyền hội họp, lập hội của công dân", "C) Tội phá rối an ninh", "D) Tội xâm phạm chỗ ở của người khác"], "ans": 0}, {"q": "Câu 38: Tội nào sau đây là thuộc nhóm tội phạm xâm hại danh dự, nhân phẩm của người khác?", "opts": ["A) Tội cưỡng dâm", "B) Tội phá rối an ninh", "C) Tội xâm phạm chỗ ở của người khác", "D) Tội xâm phạm quyền khiếu nại, tố cáo"], "ans": 0}, {"q": "Câu 39: Tội nào sau đây là thuộc nhóm tội phạm xâm hại danh dự, nhân phẩm của người khác?", "opts": ["A) Tội dâm ô đối với người dưới 16 tuổi", "B) Tội đe dọa giết người", "C) Tội bức tử", "D) Tội xâm phạm quyền hội họp, lập hội của công dân"], "ans": 0}, {"q": "Câu 40: Tội nào sau đây là thuộc nhóm tội phạm xâm hại danh dự, nhân phẩm của người khác?", "opts": ["A) Tội mua bán người", "B) Tội bức tử", "C) Tội bắt, giữ hoặc giam người trái pháp luật", "D) Tội cướp tài sản"], "ans": 0}, {"q": "Câu 41: Tội nào sau đây là thuộc nhóm tội phạm xâm hại danh dự, nhân phẩm của người khác?", "opts": ["A) Tội hành hạ người khác", "B) Tội đe dọa giết người", "C) Tội bắt, giữ hoặc giam người trái pháp luật", "D) Tội bắt cóc nhằm chiếm đoạt tài sản"], "ans": 0}, {"q": "Câu 42: Tội nào sau đây là thuộc nhóm tội phạm xâm hại danh dự, nhân phẩm của người khác?", "opts": ["A) Tội sử dụng người dưới 16 tuổi vào mục đích khiêu dâm", "B) Tội sử dụng người dưới 15 tuổi vào mục đích khiêu dâm", "C) Tội sử dụng người dưới 17 tuổi vào mục đích khiêu dâm", "D) Tội sử dụng người dưới 18 tuổi vào mục đích khiêu dâm"], "ans": 0}, {"q": "Câu 43: Tội nào sau đây là thuộc nhóm tội phạm xâm hại danh dự, nhân phẩm của người khác?", "opts": ["A) Tội cố ý truyền HIV cho người khác", "B) Tội trốn đi nước ngoài hoặc trốn ở lại nước ngoài nhằm chống chính quyền nhân dân", "C) Tội xâm phạm an ninh lãnh thổ", "D) Tội cản trở hoặc gây rối loạn hoạt động của mạng máy tính"], "ans": 0}, {"q": "Câu 44: Tội nào sau đây là thuộc nhóm tội phạm xâm hại danh dự, nhân phẩm của người khác?", "opts": ["A) Tội đưa hoặc sử dụng trái phép thông tin mạng máy tính, mạng viễn thông", "B) Tội xâm nhập trái phép vào mạng máy tính, mạng viễn thông", "C) Tội giao cấu hoặc thực hiện hành vi quan hệ tình dục khác với người từ đủ 13 tuổi đến dưới 16 tuổi", "D) Tội bắt, giữ hoặc giam người trái pháp luật"], "ans": 2}, {"q": "Câu 45: Điều 146 - Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017) quy định nội dung gì?", "opts": ["A) Tội hiếp dâm", "B) Tội dâm ô đối với người dưới 16 tuổi", "C) Tội cưỡng dâm", "D) Tội sử dụng người dưới 16 tuổi vào mục đích khiêu dâm"], "ans": 1}, {"q": "Câu 46: Một trong những nguyên nhân, điều kiện của tình trạng phạm tội danh dự, nhân phẩm?", "opts": ["A) Sự tác động của mặt trái nền kinh tế thị trường", "B) Những hạn chế, yếu kém trong sản xuất kinh doanh, dịch vụ", "C) Việc thực thi pháp luật còn chưa hiệu quả, kỷ cương phép nước chưa nghiêm", "D) Trình độ nghiệp vụ, pháp luật của một bộ phận cán bộ chưa đáp ứng yêu cầu thực tiễn"], "ans": 0}, {"q": "Câu 47: Một trong những nguyên nhân, điều kiện của tình trạng phạm tội danh dự, nhân phẩm?", "opts": ["A) Sự tác động của những hiện tượng xã hội tiêu cực do tàn dư chế độ cũ để lại", "B) Số vụ phát hiện, điều tra ít hơn so với thực tế tội phạm xảy ra, tội phạm ẩn còn nhiều", "C) Chỉ chú trọng xử lý tội phạm mà coi nhẹ công tác phòng ngừa", "D) Tư tưởng trọng nam, coi thường phụ nữ; những tác động tiêu cực"], "ans": 0}, {"q": "Câu 48: Một trong những nguyên nhân, điều kiện của tình trạng phạm tội danh dự, nhân phẩm?", "opts": ["A) Sự xâm nhập, ảnh hưởng của các loại tội phạm, tệ nạn xã hội của các quốc gia khác", "B) Sự sơ hở, thiếu sót trong quản lý con người, quản lý nhân, hộ khẩu", "C) Việc thực thi pháp luật còn chưa hiệu quả, kỷ cương phép nước chưa nghiêm", "D) Kinh tế thị trường còn thúc đẩy nhanh sự phân tầng xã hội, tạo ra sự phân hoá giàu nghèo sâu sắc"], "ans": 0}, {"q": "Câu 49: Một trong những nguyên nhân, điều kiện của tình trạng phạm tội danh dự, nhân phẩm?", "opts": ["A) Những thiếu sót trong giáo dục đạo đức, lối sống, nâng cao trình độ văn hoá của người dân", "B) Sự thiếu sót trong quản lý con người, quản lý hộ khẩu, quản lý cư trú, quản lý xuất, nhập cảnh, xuất nhập khẩu", "C) Nội dung, hình thức giáo dục còn nhiều bất cập, đặc biệt ở vùng sâu, vùng xa, vùng đồng bào dân tộc", "D) Kinh tế thị trường cũng làm xuống cấp về đạo đức, văn hoá"], "ans": 0}, {"q": "Câu 50: Một trong những nội dung hoạt động phòng chống tội phạm xâm phạm danh dự, nhân phẩm?", "opts": ["A) Tổ chức tiến hành các hoạt động phòng ngừa tội phạm", "B) Nghiên cứu đổi mới các chính sách xã hội liên quan đến phòng, chống tội phạm", "C) Đổi mới về nội dung, hình thức, biện pháp xây dựng phong trào toàn dân bảo vệ an ninh Tổ quốc", "D) Hoàn thiện chế độ, chính sách đặc thù đối với các cán bộ"], "ans": 0}, {"q": "Câu 51: Một trong những nội dung hoạt động phòng chống tội phạm xâm phạm danh dự, nhân phẩm?", "opts": ["A) Tổ chức tiến hành các hoạt động phát hiện, điều tra, xử lý tội phạm", "B) Tăng cường công tác giáo dục, bồi dưỡng kiến thức quốc phòng, an ninh", "C) Thường xuyên cải tiến hình thức, phương pháp tuyên truyền, giáo dục nâng cao nhận thức trách nhiệm của nhân dân", "D) Tiếp tục xây dựng, hoàn thiện hệ thống pháp luật"], "ans": 0}, {"q": "Câu 52: Một trong những nội dung tổ chức tiến hành các hoạt động phòng ngừa tội phạm xâm phạm danh dự, nhân phẩm?", "opts": ["A) Nâng cao chất lượng, hiệu quả phong trào toàn dân bảo vệ an ninh Tổ quốc", "B) Xây dựng, triển khai các kế hoạch chuyên đề đấu tranh với các loại tội phạm", "C) Mở các đợt cao điểm tấn công trấn áp tội phạm bảo vệ an toàn các sự kiện chính trị", "D) Nâng cao chất lượng công tác điều tra, truy tố, xét xử tội phạm"], "ans": 0}, {"q": "Câu 53: Một trong những nội dung tổ chức tiến hành các hoạt động phòng ngừa tội phạm xâm phạm danh dự, nhân phẩm?", "opts": ["A) Tăng cường hiệu lực công tác quản lý nhà nước về trật tự xã hội", "B) Xây dựng, triển khai các chương trình, kế hoạch chuyên đề đấu tranh với các loại tội phạm", "C) Nâng cao chất lượng công tác điều tra, truy tố, xét xử tội phạm", "D) Điều tra xử lý các vụ án về kinh tế, chức vụ và tham nhũng"], "ans": 1}, {"q": "Câu 54: Một trong những nội dung tổ chức tiến hành các hoạt động phòng ngừa tội phạm xâm phạm danh dự, nhân phẩm?", "opts": ["A) Đẩy mạnh hoạt động phòng ngừa nghiệp vụ", "B) Mở các đợt cao điểm tấn công trấn áp tội phạm", "C) Tăng cường xét xử lưu động để răn đe tội phạm", "D) Điều tra, truy tố, xét xử có hiệu quả nhất, nhằm tránh hư hao, thất thoát"], "ans": 1}, {"q": "Câu 55: Luật An toàn thông tin mạng được ban hành năm nào?", "opts": ["A) 2013", "B) 2014", "C) 2015", "D) 2016"], "ans": 2}, {"q": "Câu 56: Một trong những yêu cầu đảm bảo an toàn thông tin?", "opts": ["A) Tính bí mật", "B) Tính bao quát", "C) Tính cơ động", "D) Tính nhanh chóng"], "ans": 0}, {"q": "Câu 57: Một trong những yêu cầu đảm bảo an toàn thông tin?", "opts": ["A) Tính toàn vẹn", "B) Tính lây lan", "C) Tính cơ động", "D) Tính an toàn"], "ans": 0}, {"q": "Câu 58: Một trong những yêu cầu đảm bảo an toàn thông tin?", "opts": ["A) Tính sẵn sàng", "B) Tính bảo mật", "C) Tính kịp thời", "D) Tính tiện lợi"], "ans": 1}, {"q": "Câu 59: Hành vi nào sau đây vi phạm pháp luật trên không gian mạng?", "opts": ["A) Spam", "B) Tương tác", "C) Chia sẻ", "D) Tin thiệt"], "ans": 0}, {"q": "Câu 60: Hành vi nào sau đây vi phạm pháp luật trên không gian mạng?", "opts": ["A) Tin giả", "B) Đăng tải các thông tin bán hàng", "C) Đăng tải thông tin", "D) Đăng ký theo dõi"], "ans": 0}, {"q": "Câu 61: Hành vi nào sau đây vi phạm pháp luật trên không gian mạng?", "opts": ["A) Đăng tải các thông tin độc hại vi phạm an ninh quốc gia", "B) Đăng ký", "C) Không thích", "D) Chặn"], "ans": 0}, {"q": "Câu 62: Theo Điều 8 - Luật An ninh mạng năm 2018, hành vi nào sau đây bị nghiêm cấm?", "opts": ["A) Sử dụng không gian mạng để thực hiện hành vi xúi giục, lôi kéo, kích động người khác phạm tội", "B) Sử dụng công nghệ TTP để tạo ra các cuộc gọi tự động với giọng robot thu sẵn", "C) An toàn thông tin mạng là sự bảo vệ thông tin, hệ thống thông tin trên mạng tránh bị truy nhập, sử dụng", "D) An toàn thông tin là an toàn kỹ thuật cho các hoạt động của các cơ sở hạ tầng thông tin"], "ans": 0}, {"q": "Câu 63: Hình thức, thủ đoạn nào sau đây chiếm đoạt tài khoản mạng xã hội?", "opts": ["A) Shishing (Phishing)", "B) Kết bạn trên mạng xã hội", "C) Chia sẻ bài viết", "D) Xin tương tác"], "ans": 0}, {"q": "Câu 64: Hình thức, thủ đoạn nào sau đây chiếm đoạt tài khoản mạng xã hội?", "opts": ["A) Dò mật khẩu", "B) Đăng nhập mật khẩu", "C) Đăng ký theo dõi", "D) Tương tác bài viết"], "ans": 0}, {"q": "Câu 65: Hình thức, thủ đoạn nào sau đây chiếm đoạt tài khoản mạng xã hội?", "opts": ["A) Sử dụng trojan, Keylog", "B) Đăng tải các thông tin bán hàng", "C) Đăng tải thông tin", "D) Sử dụng youtube, facebook"], "ans": 0}, {"q": "Câu 66: Luật An toàn thông tin mạng gồm bao nhiêu điều?", "opts": ["A) 54 điều", "B) 55 điều", "C) 56 điều", "D) 57 điều"], "ans": 0}, {"q": "Câu 67: Luật An ninh mạng ban hành khi nào?", "opts": ["A) Ngày 12/6/2018", "B) Ngày 12/6/2019", "C) Ngày 12/11/2018", "D) Ngày 01/6/2018"], "ans": 0}, {"q": "Câu 68: Luật An ninh mạng gồm bao nhiêu chương?", "opts": ["A) 7 chương", "B) 8 chương", "C) 9 chương", "D) 6 chương"], "ans": 0}, {"q": "Câu 69: Luật An ninh mạng gồm bao nhiêu điều?", "opts": ["A) 43 điều", "B) 44 điều", "C) 41 điều", "D) 42 điều"], "ans": 0}, {"q": "Câu 70: Một trong những biện pháp phòng, chống vi phạm pháp luật trên không gian mạng?", "opts": ["A) Tuyên truyền, phổ biến, giáo dục các quy định của pháp luật về quản lý không gian mạng", "B) Luật An ninh mạng nhằm bảo vệ người dùng hợp pháp trên không gian mạng", "C) Tự trau dồi kỹ năng nhận diện âm mưu, thủ đoạn gây nguy cơ mất an ninh mạng", "D) Phòng ngừa, ngăn chặn, ứng phó, khắc phục hậu quả của các đợt tấn công mạng, khủng bố mạng"], "ans": 0}, {"q": "Câu 71: Một trong những biện pháp phòng, chống vi phạm pháp luật trên không gian mạng?", "opts": ["A) Bồi dưỡng kỹ năng nhận diện các âm mưu, thủ đoạn tấn công mạng và các hình thái phát sinh trên không gian mạng", "B) Mỗi người cần nắm chắc các thủ đoạn tấn công mạng như đánh sập các website", "C) Nâng cao ý thức phòng tránh, tự vệ khi tham gia mạng xã hội", "D) Tự trau dồi kỹ năng nhận diện âm mưu, thủ đoạn gây nguy cơ mất an ninh mạng"], "ans": 0}, {"q": "Câu 72: Bộ luật Hình sự năm 2015, sửa đổi bổ sung năm 2017 quy định Tội phạm trong lĩnh vực công nghệ thông tin, mạng viễn thông tại chương mấy?", "opts": ["A) Chương XX", "B) Chương XXI", "C) Chương XXII", "D) Chương XXIII"], "ans": 1}, {"q": "Câu 73: Nội dung của chương III - Luật An ninh mạng năm 2018 là gì?", "opts": ["A) Phòng ngừa, xử lý hành vi xâm phạm an ninh mạng", "B) Phòng chống, ngăn ngừa hành vi xâm phạm an ninh mạng", "C) Bảo vệ an ninh mạng đối với hệ thống thông tin quan trọng về an ninh quốc gia", "D) Bảo đảm an toàn thông tin mạng"], "ans": 0}, {"q": "Câu 74: Nội dung của chương II - Luật An ninh mạng năm 2018 là gì?", "opts": ["A) Quản lý nhà nước về an toàn thông tin mạng", "B) Phòng chống, ngăn ngừa hành vi xâm phạm an ninh mạng", "C) Bảo vệ an ninh mạng đối với hệ thống thông tin quan trọng về an ninh quốc gia", "D) Tiêu chuẩn, quy chuẩn kỹ thuật an toàn thông tin mạng"], "ans": 2}, {"q": "Câu 75: Nội dung của chương V - Luật An ninh mạng năm 2018 là gì?", "opts": ["A) Phòng ngừa, xử lý hành vi xâm phạm an ninh mạng", "B) Bảo đảm hoạt động bảo vệ an ninh mạng", "C) Bảo vệ an ninh mạng, hệ thống thông tin quan trọng về an ninh quốc gia", "D) Phát triển nguồn nhân lực an toàn thông tin mạng"], "ans": 1}, {"q": "Câu 76: Đâu là một trong những đặc điểm của an ninh phi truyền thống (ANPTT)?", "opts": ["A) Các mối đe dọa ANPTT gồm hai loại là có bạo lực và phi bạo lực", "B) Nhắc đến ANPTT không thể không nhắc đến mối đe dọa ANPTT", "C) Phạm vi tác động, ảnh hưởng mang tính xuyên quốc gia", "D) Mối đe dọa ANPTT có sự gắn kết với an ninh phi truyền thống, là các yếu tố xâm hại"], "ans": 0}, {"q": "Câu 77: Đâu là một trong những đặc điểm của an ninh phi truyền thống (ANPTT)?", "opts": ["A) ANPTT không đối lập với an ninh truyền thống mà là mở rộng nội hàm của khái niệm an ninh truyền thống", "B) Các mối đe dọa ANPTT đe dọa an ninh khu vực, an ninh quốc tế.", "C) Sự phụ thuộc và tác động qua lại lẫn nhau của các nước trên các lĩnh vực như kinh tế, tài chính, tiền tệ", "D) Tội phạm có tổ chức xuyên quốc gia hoạt động phức tạp, khó đấu tranh, đặc biệt là tội phạm ma túy"], "ans": 1}];
+let questions = RAW_DATA.map((item, idx) => ({ ...item, id: idx, userChoice: null }));
+let currentIndex = 0;
+let mode = 'single';
+
+function updateStats() {
+  let right = 0, wrong = 0, done = 0;
+  questions.forEach(q => {
+    if (q.userChoice !== null) {
+      done++;
+      if (q.userChoice === q.ans) right++;
+      else wrong++;
+    }
+  });
+  document.getElementById('scoreRight').textContent = right;
+  document.getElementById('scoreWrong').textContent = wrong;
+  document.getElementById('scoreDone').textContent = done;
+  document.getElementById('totalQ').textContent = questions.length;
+  document.getElementById('progressFill').style.width = ((done / questions.length) * 100) + '%';
+}
+
+function renderJumpSelect() {
+  const sel = document.getElementById('jumpSelect');
+  sel.innerHTML = '';
+  questions.forEach((q, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    let mark = '';
+    if (q.userChoice !== null) mark = q.userChoice === q.ans ? ' ✓' : ' ✗';
+    opt.textContent = `Câu ${i + 1}${mark}`;
+    if (i === currentIndex) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function renderSingle() {
+  const q = questions[currentIndex];
+  document.getElementById('qCounter').textContent = `Câu ${currentIndex + 1} / ${questions.length}`;
+  const statusEl = document.getElementById('qStatus');
+  if (q.userChoice === null) {
+    statusEl.textContent = 'Chưa trả lời';
+    statusEl.style.color = '#94a3b8';
+  } else if (q.userChoice === q.ans) {
+    statusEl.textContent = '✓ Chính xác';
+    statusEl.style.color = '#34d399';
+  } else {
+    statusEl.textContent = '✗ Sai rồi';
+    statusEl.style.color = '#f87171';
+  }
+
+  document.getElementById('qText').textContent = q.q;
+  const optContainer = document.getElementById('optContainer');
+  optContainer.innerHTML = '';
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback';
+  fb.textContent = '';
+
+  q.opts.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    const spanText = document.createElement('span');
+    spanText.textContent = optText;
+    btn.appendChild(spanText);
+
+    if (q.userChoice !== null) {
+      btn.disabled = true;
+      if (idx === q.ans) {
+        btn.classList.add('correct');
+        const b = document.createElement('span');
+        b.className = 'badge badge-correct';
+        b.textContent = 'Đáp án đúng';
+        btn.appendChild(b);
+      } else if (idx === q.userChoice) {
+        btn.classList.add('wrong');
+        const b = document.createElement('span');
+        b.className = 'badge badge-wrong';
+        b.textContent = 'Bạn chọn (Sai)';
+        btn.appendChild(b);
+      }
+    } else {
+      btn.onclick = () => selectOption(currentIndex, idx);
+    }
+    optContainer.appendChild(btn);
+  });
+
+  if (q.userChoice !== null) {
+    fb.classList.add('show');
+    if (q.userChoice === q.ans) {
+      fb.classList.add('ok');
+      fb.textContent = 'Chính xác! Bạn đã chọn đúng đáp án.';
+    } else {
+      fb.classList.add('err');
+      fb.textContent = `Sai rồi! Đáp án đúng là: ${q.opts[q.ans]}`;
+    }
+  }
+
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').disabled = currentIndex === questions.length - 1;
+  renderJumpSelect();
+  updateStats();
+}
+
+function renderAll() {
+  const allView = document.getElementById('allView');
+  allView.innerHTML = '';
+  questions.forEach((q, qIdx) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.id = `card-${qIdx}`;
+
+    const meta = document.createElement('div');
+    meta.className = 'q-meta';
+    meta.innerHTML = `<span>Thẻ ${qIdx + 1} / ${questions.length}</span><span>${q.userChoice === null ? 'Chưa chọn' : (q.userChoice === q.ans ? '✓ Đúng' : '✗ Sai')}</span>`;
+    card.appendChild(meta);
+
+    const qText = document.createElement('div');
+    qText.className = 'q-text';
+    qText.textContent = q.q;
+    card.appendChild(qText);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'options';
+
+    q.opts.forEach((optText, oIdx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      const s = document.createElement('span');
+      s.textContent = optText;
+      btn.appendChild(s);
+
+      if (q.userChoice !== null) {
+        btn.disabled = true;
+        if (oIdx === q.ans) {
+          btn.classList.add('correct');
+          const b = document.createElement('span');
+          b.className = 'badge badge-correct';
+          b.textContent = 'Đúng';
+          btn.appendChild(b);
+        } else if (oIdx === q.userChoice) {
+          btn.classList.add('wrong');
+          const b = document.createElement('span');
+          b.className = 'badge badge-wrong';
+          b.textContent = 'Sai';
+          btn.appendChild(b);
+        }
+      } else {
+        btn.onclick = () => {
+          selectOption(qIdx, oIdx);
+        };
+      }
+      optsDiv.appendChild(btn);
+    });
+
+    card.appendChild(optsDiv);
+    allView.appendChild(card);
+  });
+  updateStats();
+}
+
+function selectOption(qIdx, optIdx) {
+  questions[qIdx].userChoice = optIdx;
+  if (mode === 'single') {
+    renderSingle();
+  } else {
+    renderAll();
+  }
+}
+
+function prevQ() {
+  if (currentIndex > 0) { currentIndex--; renderSingle(); }
+}
+
+function nextQ() {
+  if (currentIndex < questions.length - 1) { currentIndex++; renderSingle(); }
+}
+
+function jumpTo(idx) {
+  currentIndex = parseInt(idx, 10);
+  renderSingle();
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  document.getElementById('tabSingle').classList.toggle('active', mode === 'single');
+  document.getElementById('tabAll').classList.toggle('active', mode === 'all');
+  if (mode === 'single') {
+    document.getElementById('singleView').classList.remove('hidden');
+    document.getElementById('allView').classList.remove('active');
+    renderSingle();
+  } else {
+    document.getElementById('singleView').classList.add('hidden');
+    document.getElementById('allView').classList.add('active');
+    renderAll();
+  }
+}
+
+function shuffleQuestions() {
+  for (let i = questions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questions[i], questions[j]] = [questions[j], questions[i]];
+  }
+  currentIndex = 0;
+  if (mode === 'single') renderSingle();
+  else renderAll();
+}
+
+function resetQuiz() {
+  questions.forEach(q => q.userChoice = null);
+  currentIndex = 0;
+  if (mode === 'single') renderSingle();
+  else renderAll();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (mode !== 'single') return;
+  if (e.key === 'ArrowRight') nextQ();
+  if (e.key === 'ArrowLeft') prevQ();
+});
+
+renderSingle();
+</script>
+</body>
+</html>
